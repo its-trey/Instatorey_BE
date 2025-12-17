@@ -10,7 +10,7 @@ export class RefreshTokenService {
     constructor(
         @InjectRepository(RefreshToken) private refreshTokenRepository: Repository<RefreshToken>,
     ) {}
-    
+
     @Cron(CronExpression.EVERY_30_SECONDS)
     async handleClearExpiredRefreshTokens() {
         this.logger.debug('Clearing expired refresh tokens');

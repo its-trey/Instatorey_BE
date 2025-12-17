@@ -37,15 +37,16 @@ import { RefreshTokenModule } from './domains/refresh_token/refresh_token.module
       envFilePath: '.env',
     }),
     TypeOrmModule.forRootAsync({
-     inject: [ConfigService],
-     useFactory: async (configService: ConfigService) => configService.get('typeorm')!,
+      inject: [ConfigService],
+      useFactory: async (configService: ConfigService) => configService.get('typeorm')!,
     }),
     ScheduleModule.forRoot(),
     ThrottlerModule.forRoot({
       throttlers: [
         {
           ttl: 60000,
-          limit: 20
+          limit: 2,
+          blockDuration: 5000
         }
       ]
     }),
@@ -72,13 +73,13 @@ import { RefreshTokenModule } from './domains/refresh_token/refresh_token.module
   ],
   controllers: [AppController],
   providers: [
-    AppService, 
+    AppService,
     IsUniqueConstraint,
     {
       provide: APP_GUARD,
       useClass: CustomThrottlerGuard
 
     }
-],
+  ],
 })
-export class AppModule {}
+export class AppModule { }

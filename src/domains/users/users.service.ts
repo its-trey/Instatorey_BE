@@ -1,22 +1,22 @@
-import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
-import { CreateUserDto } from './dto/create-user.dto';
-import { UpdateUserDto } from './dto/update-user.dto';
+import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
 import { Media, User } from 'src/entities';
 import { Media_Enum } from 'src/enums/media.enum';
+import { Repository } from 'typeorm';
+import { CreateUserDto } from './dto/create-user.dto';
+import { UpdateUserDto } from './dto/update-user.dto';
 
 @Injectable()
 export class UsersService {
   constructor(
-    @InjectRepository(User) private userRepository: Repository<User>,
+    @InjectRepository(User) private userRepository,
     @InjectRepository(Media) private mediaRepository: Repository<Media>
-  ) {}
+  ) { }
   async create(createUserDto: CreateUserDto) {
     let avatar: Media;
-    const {avatarUrl, ...rest} = createUserDto;
+    const { avatarUrl, ...rest } = createUserDto;
 
-    if(avatarUrl) {
+    if (avatarUrl) {
       avatar = this.mediaRepository.create({
         path: avatarUrl,
         type: Media_Enum.IMAGE,
@@ -32,7 +32,7 @@ export class UsersService {
     return await this.userRepository.save(user);
   }
 
-  async findAll(){
+  async findAll() {
     return this.userRepository.find({
       relations: {
         avatar: true,
@@ -50,7 +50,7 @@ export class UsersService {
   }
 
   async update(id: number, updateUserDto: UpdateUserDto) {
-    const { avatarUrl, ...rest} = updateUserDto;
+    const { avatarUrl, ...rest } = updateUserDto;
 
     const user = await this.userRepository.findOne({
       where: { id },
@@ -59,8 +59,8 @@ export class UsersService {
       }
     });
 
-    if(avatarUrl && avatarUrl !== user?.avatar?.path) {
-      const avatar = this.mediaRepository.create({  
+    if (avatarUrl && avatarUrl !== user?.avatar?.path) {
+      const avatar = this.mediaRepository.create({
         path: avatarUrl,
         type: Media_Enum.IMAGE,
       });
@@ -70,7 +70,7 @@ export class UsersService {
     }
 
     this.userRepository.merge(user, rest);
-    
+
     return await this.userRepository.save(user);
   }
 
